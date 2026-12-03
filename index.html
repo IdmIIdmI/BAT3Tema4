@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17354e">
+<title>Bahasa Arab Tahun 3 - Tema 4: Az-Zaman</title>
+
+<style>
+:root {
+  --navy:#17354e;
+  --deep:#0b1d2b;
+  --gold:#efc86d;
+  --cream:#fff3d8;
+  --paper:#fffaf0;
+  --ink:#183247;
+  --green:#368b69;
+  --red:#b64c4c;
+  --shadow:0 12px 32px #0005;
+}
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+html,body {
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:hidden;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#9bd6ed;
+  color:white;
+  touch-action:none;
+}
+button {
+  font:inherit;
+  border:0;
+  cursor:pointer;
+}
+#scene {
+  position:fixed;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(#9bd6ed,#d8e9dc);
+}
+#scene canvas {
+  display:block;
+  width:100%;
+  height:100%;
+}
+#loading {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:grid;
+  place-items:center;
+  background:var(--deep);
+  color:var(--gold);
+  text-align:center;
+  line-height:1.8;
+}
+#loading strong {
+  display:block;
+  font-size:25px;
+}
+#brand {
+  position:fixed;
+  z-index:5;
+  top:9px;
+  left:50%;
+  transform:translateX(-50%);
+  min-width:220px;
+  max-width:65vw;
+  padding:7px 18px;
+  border:1px solid var(--gold);
+  border-radius:14px;
+  background:#102d43eF;
+  box-shadow:var(--shadow);
+  text-align:center;
+  pointer-events:none;
+}
+#brand strong {
+  display:block;
+  font-size:clamp(11px,2vw,17px);
+}
+#brand span {
+  display:block;
+  margin-top:3px;
+  color:var(--gold);
+  direction:rtl;
+  font-size:clamp(21px,4vw,30px);
+  font-weight:bold;
+}
+#hud {
+  position:fixed;
+  z-index:6;
+  top:10px;
+  left:9px;
+  padding:8px 11px;
+  border:1px solid var(--gold);
+  border-radius:11px;
+  background:#102d43eF;
+  box-shadow:var(--shadow);
+  font-size:12px;
+  line-height:1.8;
+}
+#hud b {color:var(--gold)}
+#cameraControls {
+  position:fixed;
+  z-index:8;
+  top:76px;
+  right:9px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.cameraButton {
+  width:42px;
+  height:42px;
+  border:1px solid var(--gold);
+  border-radius:11px;
+  color:var(--gold);
+  background:#102d43ed;
+  font-size:21px;
+  box-shadow:0 4px 10px #0004;
+}
+#hint {
+  position:fixed;
+  z-index:7;
+  bottom:67px;
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:92vw;
+  padding:8px 13px;
+  border:1px solid #ffffff44;
+  border-radius:11px;
+  background:#102d43eF;
+  color:white;
+  font-size:12px;
+  text-align:center;
+  pointer-events:none;
+}
+#toolbar {
+  position:fixed;
+  z-index:8;
+  bottom:7px;
+  left:0;
+  display:flex;
+  width:100%;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:0 6px;
+}
+.toolButton {
+  min-height:38px;
+  padding:8px 12px;
+  border:1px solid #a97e31;
+  border-radius:10px;
+  background:var(--gold);
+  color:#34250d;
+  font-size:12px;
+  font-weight:bold;
+  box-shadow:0 3px 0 #a97e31;
+}
+.toolButton:active,.cameraButton:active {
+  transform:translateY(2px);
+}
+#wordPopup {
+  position:fixed;
+  z-index:15;
+  top:17%;
+  left:50%;
+  display:none;
+  transform:translateX(-50%);
+  width:min(410px,91vw);
+  max-height:70vh;
+  overflow:auto;
+  padding:17px;
+  border:3px solid #d5a43d;
+  border-radius:19px;
+  color:var(--ink);
+  background:var(--cream);
+  box-shadow:var(--shadow);
+  text-align:center;
+  touch-action:pan-y;
+}
+#popupCategory {
+  color:#87652b;
+  font-size:12px;
+  font-weight:bold;
+}
+#popupArabic {
+  margin:8px 0;
+  color:var(--navy);
+  direction:rtl;
+  font-size:clamp(30px,7vw,43px);
+  font-weight:bold;
+  line-height:1.7;
+}
+#popupMalay {
+  font-size:20px;
+  font-weight:bold;
+}
+#popupSentence {
+  margin-top:12px;
+  padding:10px;
+  border-radius:10px;
+  background:#f2e2bc;
+  direction:rtl;
+  font-size:21px;
+  line-height:1.8;
+}
+#popupMeaning {
+  margin-top:5px;
+  color:#52616b;
+  font-size:14px;
+}
+.popupActions {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:13px;
+}
+.popupButton {
+  padding:10px 15px;
+  border-radius:10px;
+  color:white;
+  background:var(--navy);
+  font-weight:bold;
+}
+.popupButton.close {background:var(--red)}
+#panel {
+  position:fixed;
+  z-index:20;
+  inset:4%;
+  display:none;
+  overflow:auto;
+  padding:16px;
+  border:3px solid var(--gold);
+  border-radius:19px;
+  color:var(--ink);
+  background:var(--paper);
+  box-shadow:var(--shadow);
+  touch-action:pan-y;
+}
+#panel h2 {
+  margin:0 0 13px;
+  color:var(--navy);
+  text-align:center;
+}
+#panelContent {
+  max-width:760px;
+  margin:auto;
+}
+.activityCard {
+  margin:10px 0;
+  padding:13px;
+  border-radius:12px;
+  background:#f3e7cd;
+  text-align:center;
+}
+.activityArabic {
+  direction:rtl;
+  font-size:25px;
+  font-weight:bold;
+  line-height:1.8;
+}
+.answerGrid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.answerButton {
+  min-height:43px;
+  padding:9px;
+  border:2px solid #d5b66e;
+  border-radius:10px;
+  color:var(--ink);
+  background:white;
+  font-weight:bold;
+}
+.answerButton:active {background:#f5dfaa}
+#feedback {
+  min-height:28px;
+  margin:12px 0;
+  text-align:center;
+  font-weight:bold;
+}
+#closePanel {
+  display:block;
+  margin:12px auto;
+  padding:11px 24px;
+  border-radius:10px;
+  color:white;
+  background:var(--red);
+  font-weight:bold;
+}
+@media(max-width:650px) {
+  #brand {max-width:58vw;padding:6px 9px}
+  #brand strong {font-size:10px}
+  #brand span {font-size:19px}
+  #hud {font-size:10px;padding:6px 8px}
+  #cameraControls {top:67px;right:6px}
+  .cameraButton {width:37px;height:37px}
+  #toolbar {gap:5px;bottom:5px}
+  .toolButton {min-height:34px;padding:7px 9px;font-size:10px}
+  #hint {bottom:59px;font-size:10px}
+  #panel {inset:3%;padding:11px}
+}
+</style>
+</head>
+
+<body>
+<div id="scene"></div>
+
+<div id="loading">
+  <div>
+    <strong>BAHASA ARAB TAHUN 3</strong>
+    <div>الزَّمَانُ — MASA</div>
+    <small>Sedang menyediakan bilik pembelajaran 3D...</small>
+  </div>
+</div>
+
+<div id="brand">
+  <strong>BAHASA ARAB TAHUN 3 · TEMA 4</strong>
+  <span>الزَّمَانُ</span>
+</div>
+
+<div id="hud">
+  ⭐ Bintang: <b id="stars">0</b><br>
+  📚 Dipelajari: <b id="learned">0</b>
+</div>
+
+<div id="cameraControls">
+  <button class="cameraButton" id="topView" title="Pandangan atas">⬆</button>
+  <button class="cameraButton" id="resetView" title="Pandangan asal">⌂</button>
+  <button class="cameraButton" id="zoomIn" title="Zum masuk">＋</button>
+  <button class="cameraButton" id="zoomOut" title="Zum keluar">－</button>
+</div>
+
+<div id="hint">
+  Sentuh objek untuk belajar perkataan dan ayat Bahasa Arab
+</div>
+
+<div id="toolbar">
+  <button class="toolButton" id="vocabButton">📖 Kosa Kata</button>
+  <button class="toolButton" id="daysButton">📅 7 Hari</button>
+  <button class="toolButton" id="timesButton">☀️ Waktu</button>
+  <button class="toolButton" id="mealsButton">🍽 Waktu Makan</button>
+  <button class="toolButton" id="phrasesButton">💬 Ungkapan</button>
+  <button class="toolButton" id="quizButton">⭐ Kuiz</button>
+</div>
+
+<div id="wordPopup">
+  <div id="popupCategory"></div>
+  <div id="popupArabic"></div>
+  <div id="popupMalay"></div>
+  <div id="popupSentence"></div>
+  <div id="popupMeaning"></div>
+  <div class="popupActions">
+    <button class="popupButton" id="speakButton">🔊 Dengar Arab</button>
+    <button class="popupButton" id="speakMalayButton">🇲🇾 Dengar Melayu</button>
+    <button class="popupButton close" id="closeWord">Tutup</button>
+  </div>
+</div>
+
+<div id="panel">
+  <h2 id="panelTitle">Aktiviti Pembelajaran</h2>
+  <div id="panelContent"></div>
+  <div id="feedback"></div>
+  <button id="closePanel">Tutup Aktiviti</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+Import * as THREE from “three”;
+Import { OrbitControls } from “three/addons/controls/OrbitControls.js”;
+
+/* =====================================================
+   DATA TEMA 4: الزَّمَانُ
+   Kandungan mengikut poster rujukan pengguna.
+   ===================================================== */
+
+Const VOCAB = [
+  {
+    Ar:”يَوْمٌ",
+    Ms:”Hari”,
+    Sentence:”هٰذَا يَوْمٌ جَمِيلٌ.",
+    Meaning:”Ini hari yang indah.”
+  },
+  {
+    Ar:”دَقِيقَةٌ",
+    Ms:”Minit”,
+    Sentence:”هٰذِهِ دَقِيقَةٌ وَاحِدَةٌ.",
+    Meaning:”Ini satu minit.”
+  },
+  {
+    Ar:”سَاعَةٌ",
+    Ms:”Jam”,
+    Sentence:”هٰذِهِ سَاعَةٌ وَاحِدَةٌ.",
+    Meaning:”Ini satu jam.”
+  },
+  {
+    Ar:”شَهْرٌ",
+    Ms:”Bulan”,
+    Sentence:”هٰذَا شَهْرٌ وَاحِدٌ.",
+    Meaning:”Ini satu bulan.”
+  },
+  {
+    Ar:”أُسْبُوعٌ",
+    Ms:”Minggu”,
+    Sentence:”هٰذَا أُسْبُوعٌ وَاحِدٌ.",
+    Meaning:”Ini satu minggu.”
+  },
+  {
+    Ar:”سَنَةٌ",
+    Ms:”Tahun”,
+    Sentence:”هٰذِهِ سَنَةٌ وَاحِدَةٌ.",
+    Meaning:”Ini satu tahun.”
+  }
+];
+
+Const DAYS = [
+  {ar:”الأَحَدُ",ms:”Ahad”},
+  {ar:”الإِثْنَيْنِ",ms:”Isnin”},
+  {ar:”الثُّلَاثَاءُ",ms:”Selasa”},
+  {ar:”الأَرْبِعَاءُ",ms:”Rabu”},
+  {ar:”الخَمِيسُ",ms:”Khamis”},
+  {ar:”الجُمُعَةُ",ms:”Jumaat”},
+  {ar:”السَّبْتُ",ms:”Sabtu”}
+];
+
+Const TIMES = [
+  {
+    Ar:”الصَّبَاحُ",
+    Ms:”Waktu pagi”,
+    Sentences:[
+      ["أَسْتَيْقِظُ فِي الصَّبَاحِ.","Saya bangun pada waktu pagi.”],
+      ["أَتَنَاوَلُ الْفُطُورَ فِي الصَّبَاحِ.","Saya bersarapan pada waktu pagi.”],
+      ["أَذْهَبُ إِلَى الْمَدْرَسَةِ فِي الصَّبَاحِ.","Saya pergi ke sekolah pada waktu pagi.”]
+    ]
+  },
+  {
+    Ar:”الظُّهْرُ",
+    Ms:”Waktu tengah hari”,
+    Sentences:[
+      ["أُصَلِّي الظُّهْرَ فِي الظُّهْرِ.","Saya solat Zuhur pada waktu tengah hari.”],
+      ["أَتَنَاوَلُ الْغَدَاءَ فِي الظُّهْرِ.","Saya makan tengah hari.”],
+      ["أَسْتَرِيحُ بَعْدَ الْغَدَاءِ.","Saya berehat selepas makan tengah hari.”]
+    ]
+  },
+  {
+    Ar:”الْمَسَاءُ",
+    Ms:”Waktu petang”,
+    Sentences:[
+      ["أَعُودُ إِلَى الْبَيْتِ فِي الْمَسَاءِ.","Saya pulang ke rumah pada waktu petang.”],
+      ["أَتَنَاوَلُ الْعَشَاءَ فِي الْمَسَاءِ.","Saya makan malam pada waktu petang.”],
+      ["أُذَاكِرُ الدُّرُوسَ فِي الْمَسَاءِ.","Saya mengulang kaji pelajaran pada waktu petang.”]
+    ]
+  }
+];
+
+Const MEALS = [
+  {
+    Ar:”الْفُطُورُ",
+    Ms:”Sarapan”,
+    Sentence:”أَتَنَاوَلُ الْفُطُورَ فِي الصَّبَاحِ.",
+    Meaning:”Saya bersarapan pada waktu pagi.”
+  },
+  {
+    Ar:”الْغَدَاءُ",
+    Ms:”Makan tengah hari”,
+    Sentence:”أَتَنَاوَلُ الْغَدَاءَ فِي الظُّهْرِ.",
+    Meaning:”Saya makan tengah hari.”
+  },
+  {
+    Ar:”الْعَشَاءُ",
+    Ms:”Makan malam”,
+    Sentence:”أَتَنَاوَلُ الْعَشَاءَ فِي الْمَسَاءِ.",
+    Meaning:”Saya makan malam pada waktu petang.”
+  }
+];
+
+Const EXPRESSIONS = [
+  {
+    Ar:”مَعَ السَّلَامَةِ",
+    Ms:”Selamat tinggal”,
+    Sentence:”مَعَ السَّلَامَةِ يَا صَدِيقِي.",
+    Meaning:”Selamat tinggal, wahai kawanku.”
+  },
+  {
+    Ar:”إِلَى اللِّقَاءِ",
+    Ms:”Jumpa lagi”,
+    Sentence:”إِلَى اللِّقَاءِ يَا أُسْتَاذُ.",
+    Meaning:”Jumpa lagi, wahai cikgu.”
+  },
+  {
+    Ar:”لَا تَتَأَخَّرْ",
+    Ms:”Jangan lewat”,
+    Sentence:”لَا تَتَأَخَّرْ عَنِ الْمَدْرَسَةِ.",
+    Meaning:”Jangan lewat ke sekolah.”
+  }
+];
+
+Const EXAMPLES = [
+  ["الْيَوْمُ","Hari ini”,”الْيَوْمُ يَوْمُ الْخَمِيسِ.","Hari ini hari Khamis.”],
+  ["غَدًا","Esok”,”غَدًا يَوْمُ الْجُمُعَةِ.","Esok hari Jumaat.”],
+  ["أَمْسِ","Semalam”,”أَمْسِ يَوْمُ الأَرْبِعَاءِ.","Semalam hari Rabu.”]
+];
+
+Const OTHER_SENTENCES = [
+  ["هٰذِهِ دَقِيقَةٌ وَاحِدَةٌ.","Ini satu minit.”],
+  ["هٰذِهِ سَاعَةٌ وَاحِدَةٌ.","Ini satu jam.”],
+  ["هٰذَا أُسْبُوعٌ وَاحِدٌ.","Ini satu minggu.”],
+  ["هٰذَا شَهْرٌ وَاحِدٌ.","Ini satu bulan.”],
+  ["هٰذِهِ سَنَةٌ وَاحِدَةٌ.","Ini satu tahun.”]
+];
+
+/* =====================================================
+   KEADAAN PERMAINAN
+   ===================================================== */
+
+Const state = {
+  Stars:0,
+  Learned:new Set(),
+  Selected:null,
+  quizIndex:0,
+  quizScore:0,
+  quizQuestions:[]
+};
+
+Const $ = id => document.getElementById(id);
+
+Function updateHUD() {
+  $(“stars”).textContent = state.stars;
+  $(“learned”).textContent = state.learned.size;
+}
+
+Function hint(message) {
+  $(“hint”).textContent = message;
+}
+
+/* =====================================================
+   SISTEM SUARA ARAB DAN MELAYU
+   ===================================================== */
+
+Function speak(text,lang=”ar-SA”,rate=0.78) {
+  If (!(“speechSynthesis” in window)) {
+    Hint(“Pelayar tidak menyokong audio sebutan automatik.”);
+    Return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+  utterance.rate = rate;
+  utterance.pitch = 1;
+
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v =>
+    v.lang.toLowerCase().startsWith(lang.toLowerCase())
+  );
+
+  If (voice) utterance.voice = voice;
+  speechSynthesis.speak(utterance);
+}
+
+Function speakSequence(ar,ms) {
+  If (!(“speechSynthesis” in window)) return;
+
+  speechSynthesis.cancel();
+
+  const first = new SpeechSynthesisUtterance(ar);
+  first.lang = “ar-SA”;
+  first.rate = .76;
+
+  const second = new SpeechSynthesisUtterance(ms);
+  second.lang = “ms-MY”;
+  second.rate = .88;
+
+  speechSynthesis.speak(first);
+  speechSynthesis.speak(second);
+}
+
+/* =====================================================
+   POPUP OBJEK PEMBELAJARAN
+   ===================================================== */
+
+Function showWord(item,category=”Kosa kata”) {
+  State.selected = item;
+
+  $(“popupCategory”).textContent = category;
+  $(“popupArabic”).textContent = item.ar;
+  $(“popupMalay”).textContent = item.ms;
+  $(“popupSentence”).textContent = item.sentence || “”;
+  $(“popupMeaning”).textContent = item.meaning || “”;
+
+  $(“wordPopup”).style.display = “block”;
+
+  Const key = item.ar + “|” + item.ms;
+  If (!state.learned.has(key)) {
+    State.learned.add(key);
+    State.stars += 1;
+    updateHUD();
+  }
+
+  Hint(“Dengar sebutan Arab, kemudian maksud Bahasa Melayu.”);
+  speakSequence(item.ar,item.ms);
+}
+
+Function closeWord() {
+  $(“wordPopup”).style.display = “none”;
+}
+
+$(“closeWord”).addEventListener(“click”,closeWord);
+
+$(“speakButton”).addEventListener(“click”,() => {
+  If (state.selected) speak(state.selected.ar);
+});
+
+$(“speakMalayButton”).addEventListener(“click”,() => {
+  If (state.selected) speak(state.selected.ms,”ms-MY”,.9);
+});
+
+/* =====================================================
+   DATA UNTUK PAPARAN SENARAI
+   ===================================================== */
+
+Function makeItem(ar,ms,sentence=””,meaning=””) {
+  Return {ar,ms,sentence,meaning};
+}
+
+Const ALL_WORDS = [
+  ...VOCAB,
+  ...DAYS.map(d => makeItem(d.ar,d.ms)),
+  ...TIMES.map(t => makeItem(
+    t.ar,t.ms,t.sentences[0][0],t.sentences[0][1]
+  )),
+  ...MEALS,
+  ...EXPRESSIONS,
+  ...EXAMPLES.map(e => makeItem(e[0],e[1],e[2],e[3]))
+];
+
