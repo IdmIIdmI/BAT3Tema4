@@ -652,4 +652,1197 @@ Const ALL_WORDS = [
   ...EXPRESSIONS,
   ...EXAMPLES.map(e => makeItem(e[0],e[1],e[2],e[3]))
 ];
+/* =====================================================
+   ENJIN THREE.JS
+   ===================================================== */
 
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bd4e8);
+scene.fog = new THREE.Fog(0x9bd4e8,28,65);
+
+const camera = new THREE.PerspectiveCamera(
+  48,
+  window.innerWidth/window.innerHeight,
+  .1,
+  120
+);
+camera.position.set(14,11,17);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1,1.5));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+$("scene").appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = .065;
+controls.enablePan = true;
+controls.enableZoom = true;
+controls.minDistance = 7;
+controls.maxDistance = 36;
+controls.minPolarAngle = .08;
+controls.maxPolarAngle = Math.PI*.49;
+controls.target.set(0,2.8,0);
+controls.rotateSpeed = .7;
+controls.zoomSpeed = .85;
+
+scene.add(new THREE.HemisphereLight(0xe7f5ff,0x826344,2));
+
+const sun = new THREE.DirectionalLight(0xfff0d5,2.2);
+sun.position.set(-8,16,9);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left = -18;
+sun.shadow.camera.right = 18;
+sun.shadow.camera.top = 18;
+sun.shadow.camera.bottom = -18;
+scene.add(sun);
+
+const fillLight = new THREE.PointLight(0xd6eaff,20,32);
+fillLight.position.set(4,6,-5);
+scene.add(fillLight);
+
+const room = new THREE.Group();
+scene.add(room);
+
+const objects = [];
+const clickable = [];
+
+function material(color,roughness=.85) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    metalness:.02
+  });
+}
+
+function box(parent,w,h,d,mat,x,y,z) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),mat
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function cylinder(parent,rt,rb,h,mat,x,y,z,segments=32) {
+  const mesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(rt,rb,h,segments),mat
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* =====================================================
+   LANTAI DAN PERMAIDANI
+   ===================================================== */
+
+function createFloor() {
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(24,22),
+    material(0xc9a77d)
+  );
+  floor.rotation.x = -Math.PI/2;
+  floor.receiveShadow = true;
+  room.add(floor);
+
+  const rug = new THREE.Mesh(
+    new THREE.PlaneGeometry(10,7),
+    material(0x9e5945)
+  );
+  rug.rotation.x = -Math.PI/2;
+  rug.position.y = .025;
+  rug.receiveShadow = true;
+  room.add(rug);
+
+  const inner = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.5,6.5),
+    material(0xd8b879)
+  );
+  inner.rotation.x = -Math.PI/2;
+  inner.position.y = .04;
+  room.add(inner);
+
+  const centre = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.1,6.1),
+    material(0x9e5945)
+  );
+  centre.rotation.x = -Math.PI/2;
+  centre.position.y = .05;
+  room.add(centre);
+}
+
+/* =====================================================
+   DINDING
+   ===================================================== */
+
+function createWalls() {
+  const wallMat = material(0xf0dfbd);
+  const wood = material(0x91633f);
+
+  // Dinding belakang sahaja; kiri dan kanan terbuka.
+  const back = box(
+    room,24,8,.35,wallMat,0,4,-10.8
+  );
+  back.receiveShadow = true;
+
+  box(room,24,.32,.42,wood,0,.18,-10.55);
+}
+
+/* =====================================================
+   TINGKAP DAN PEMANDANGAN
+   ===================================================== */
+
+function createWindow(x) {
+  const frame = new THREE.Group();
+  frame.position.set(x,4.5,-10.55);
+
+  const wood = material(0x805333);
+  const glass = new THREE.MeshStandardMaterial({
+    color:0x8fcde0,
+    roughness:.2,
+    transparent:true,
+    opacity:.8
+  });
+
+  box(frame,2.8,2.2,.16,wood,0,0,0);
+  box(frame,2.48,1.88,.08,glass,0,0,.1);
+  box(frame,.1,1.9,.1,wood,0,0,.17);
+  box(frame,2.5,.1,.1,wood,0,0,.17);
+  box(frame,2.5,.1,.1,wood,0,-.85,.17);
+
+  room.add(frame);
+}
+
+/* =====================================================
+   PAPAN TAJUK DI ATAS BUMBUNG
+   ===================================================== */
+
+function createRoofTitle() {
+  const board = new THREE.Group();
+  board.position.set(0,8.2,-10.25);
+
+  box(board,10.6,1.05,.3,material(0x17354e),0,0,0);
+  box(board,10.8,.1,.34,material(0xefc86d),0,.55,0);
+  box(board,10.8,.1,.34,material(0xefc86d),0,-.55,0);
+  box(board,.1,1.1,.34,material(0xefc86d),-5.35,0,0);
+  box(board,.1,1.1,.34,material(0xefc86d),5.35,0,0);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 190;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#17354e";
+  ctx.fillRect(0,0,1024,190);
+  ctx.fillStyle = "#f4d58b";
+  ctx.textAlign = "center";
+  ctx.font = "bold 48px Arial";
+  ctx.fillText("BAHASA ARAB TAHUN 3  •  TEMA 4",512,65);
+  ctx.font = "bold 76px Arial";
+  ctx.fillText("الزَّمَانُ",512,155);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const title = new THREE.Mesh(
+    new THREE.PlaneGeometry(10.1,.95),
+    new THREE.MeshBasicMaterial({map:texture})
+  );
+  title.position.z = .17;
+  board.add(title);
+
+  room.add(board);
+}
+
+/* =====================================================
+   BUMBUNG
+   ===================================================== */
+
+function createRoof() {
+  const roof = new THREE.Group();
+  const roofMat = material(0x754b35);
+
+  const left = new THREE.Mesh(
+    new THREE.BoxGeometry(13,.32,12),
+    roofMat
+  );
+  left.position.set(-3.2,8.4,-1);
+  left.rotation.z = -.18;
+  left.rotation.x = -.08;
+  left.castShadow = true;
+  roof.add(left);
+
+  const right = new THREE.Mesh(
+    new THREE.BoxGeometry(13,.32,12),
+    roofMat
+  );
+  right.position.set(3.2,8.4,-1);
+  right.rotation.z = .18;
+  right.rotation.x = -.08;
+  right.castShadow = true;
+  roof.add(right);
+
+  cylinder(
+    roof,.16,.16,13,material(0x4c3429),
+    0,9.35,-1,20
+  ).rotation.z = Math.PI/2;
+
+  room.add(roof);
+}
+
+/* =====================================================
+   LABEL 3D PADA OBJEK
+   ===================================================== */
+
+function makeLabel(text,width=2.4) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 150;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#17354e";
+  ctx.fillRect(0,0,512,150);
+  ctx.strokeStyle = "#efc86d";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5,5,502,140);
+
+  ctx.fillStyle = "#fff3d8";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 54px Arial";
+  ctx.fillText(text,256,78);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(width,.72),
+    new THREE.MeshBasicMaterial({
+      map:texture,
+      transparent:false,
+      side:THREE.DoubleSide
+    })
+  );
+  return mesh;
+}
+
+/* =====================================================
+   OBJEK JAM
+   ===================================================== */
+
+function createClock(parent,x,y,z,scale=1) {
+  const group = new THREE.Group();
+  group.position.set(x,y,z);
+  group.scale.setScalar(scale);
+
+  cylinder(
+    group,.72,.72,.18,material(0x8a633c),
+    0,0,0,48
+  ).rotation.x = Math.PI/2;
+
+  cylinder(
+    group,.62,.62,.07,material(0xfff7e8),
+    0,0,.13,48
+  ).rotation.x = Math.PI/2;
+
+  const handMat = material(0x263b4a);
+  box(group,.035,.42,.035,handMat,0,.17,.2);
+  box(group,.28,.035,.035,handMat,.12,0,.2);
+  cylinder(
+    group,.06,.06,.08,material(0xc34545),
+    0,0,.24,16
+  );
+
+  for (let i=0;i<12;i++) {
+    const a = i*Math.PI/6;
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(.035,8,8),
+      material(0x263b4a)
+    );
+    dot.position.set(
+      Math.sin(a)*.5,
+      Math.cos(a)*.5,
+      .21
+    );
+    group.add(dot);
+  }
+
+  parent.add(group);
+  return group;
+}
+
+/* =====================================================
+   OBJEK KALENDAR
+   ===================================================== */
+
+function createCalendar(parent,x,y,z,scale=1) {
+  const group = new THREE.Group();
+  group.position.set(x,y,z);
+  group.scale.setScalar(scale);
+
+  box(group,1.25,1.35,.18,material(0xfff4dc),0,0,0);
+  box(group,1.25,.3,.2,material(0xc74747),0,.53,.12);
+
+  for (let i=0;i<3;i++) {
+    for (let j=0;j<3;j++) {
+      box(
+        group,.19,.17,.04,
+        material((i+j)%2 ? 0x6aa6c7:0xe6bb63),
+        -.38+j*.38,
+        .16-i*.34,
+        .13
+      );
+    }
+  }
+
+  cylinder(
+    group,.07,.07,.3,material(0x6b4930),
+    -.35,.78,.12,16
+  );
+  cylinder(
+    group,.07,.07,.3,material(0x6b4930),
+    .35,.78,.12,16
+  );
+
+  parent.add(group);
+  return group;
+}
+
+/* =====================================================
+   OBJEK JAM PASIR
+   ===================================================== */
+
+function createHourglass(parent,x,y,z) {
+  const group = new THREE.Group();
+  group.position.set(x,y,z);
+
+  box(group,1.2,.12,.5,material(0x8a633c),0,.95,0);
+  box(group,1.2,.12,.5,material(0x8a633c),0,-.95,0);
+
+  const glass = new THREE.MeshStandardMaterial({
+    color:0x9bd9e8,
+    transparent:true,
+    opacity:.48,
+    roughness:.1
+  });
+
+  const top = new THREE.Mesh(
+    new THREE.ConeGeometry(.48,.85,32),
+    glass
+  );
+  top.position.y = .48;
+  group.add(top);
+
+  const bottom = new THREE.Mesh(
+    new THREE.ConeGeometry(.48,.85,32),
+    glass
+  );
+  bottom.rotation.x = Math.PI;
+  bottom.position.y = -.48;
+  group.add(bottom);
+
+  cylinder(
+    group,.07,.07,.09,material(0xe4b94f),
+    0,0,0,20
+  );
+
+  parent.add(group);
+  return group;
+}
+
+/* =====================================================
+   PAPAN OBJEK INTERAKTIF
+   ===================================================== */
+
+function createDisplay(item,x,z,kind="clock",category="Kosa kata") {
+  const group = new THREE.Group();
+  group.position.set(x,0,z);
+
+  cylinder(
+    group,.8,.9,.24,material(0x8c603d),
+    0,.12,0,32
+  );
+
+  cylinder(
+    group,.82,.82,.07,material(0xe7c16a),
+    0,.27,0,32
+  );
+
+  if (kind==="clock") {
+    createClock(group,0,1.65,0,1.05);
+  } else if (kind==="calendar") {
+    createCalendar(group,0,1.7,0,.95);
+  } else if (kind==="hourglass") {
+    createHourglass(group,0,1.7,0);
+  } else {
+    createClock(group,0,1.6,0,.9);
+  }
+
+  const label = makeLabel(item.ar,2.7);
+  label.position.set(0,3.05,.05);
+  group.add(label);
+
+  group.userData.item = item;
+  group.userData.category = category;
+
+  room.add(group);
+  clickable.push(group);
+  objects.push(group);
+  return group;
+}
+
+/* =====================================================
+   PAPAN HARI DALAM BILIK
+   ===================================================== */
+
+function createDayBoard() {
+  const board = new THREE.Group();
+  board.position.set(-8,3.5,-7.7);
+
+  box(board,4.8,3.5,.3,material(0x17354e),0,0,0);
+  box(board,4.65,3.35,.12,material(0xffeac1),0,0,.2);
+
+  const heading = makeLabel("أَيَّامُ الأُسْبُوعِ",4.3);
+  heading.position.set(0,1.18,.29);
+  board.add(heading);
+
+  DAYS.forEach((day,i) => {
+    const row = new THREE.Group();
+    row.position.set(0,.65-i*.43,.3);
+
+    box(row,4.25,.36,.08,material(0xf8e5bd),0,0,0);
+
+    const label = makeLabel(day.ar,2.5);
+    label.scale.set(.78,.42,1);
+    label.position.set(-.72,0,.08);
+    row.add(label);
+
+    const canvas = document.createElement("canvas");
+    canvas.width=256;
+    canvas.height=100;
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#17354e";
+    ctx.fillRect(0,0,256,100);
+    ctx.fillStyle="#ffffff";
+    ctx.font="bold 38px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(day.ms,128,52);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace=THREE.SRGBColorSpace;
+
+    const msLabel = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45,.38),
+      new THREE.MeshBasicMaterial({map:texture})
+    );
+    msLabel.position.set(1.1,0,.09);
+    row.add(msLabel);
+
+    row.userData.item = makeItem(day.ar,day.ms);
+    row.userData.category = "Nama-nama hari";
+    board.add(row);
+    clickable.push(row);
+  });
+
+  room.add(board);
+}
+
+/* =====================================================
+   PAPAN WAKTU HARI INI
+   ===================================================== */
+
+function createTimeScene(item,x,z,skyColor,sunY) {
+  const group = new THREE.Group();
+  group.position.set(x,0,z);
+
+  box(group,3.4,2.1,.25,material(0x9c6940),0,2.3,0);
+  box(group,3.22,1.92,.08,material(skyColor),0,2.3,.16);
+
+  const sunMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(.32,24,24),
+    new THREE.MeshBasicMaterial({color:0xffd34f})
+  );
+  sunMesh.position.set(-.85,sunY, .25);
+  group.add(sunMesh);
+
+  const house = new THREE.Group();
+  box(house,.9,.65,.5,material(0xe6c28b),.55,1.75,.35);
+
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(.75,.6,4),
+    material(0xb54f42)
+  );
+  roof.position.set(.55,2.35,.35);
+  roof.rotation.y=Math.PI/4;
+  group.add(roof);
+
+  group.add(house);
+
+  const label = makeLabel(item.ar,3.2);
+  label.position.set(0,3.65,.2);
+  group.add(label);
+
+  const sentences = item.sentences;
+  group.userData.item = {
+    ar:item.ar,
+    ms:item.ms,
+    sentence:sentences[0][0],
+    meaning:sentences[0][1]
+  };
+  group.userData.category = "Waktu dan masa";
+
+  room.add(group);
+  clickable.push(group);
+}
+
+/* =====================================================
+   PAPAN WAKTU MAKAN
+   ===================================================== */
+
+function createMealDisplay(item,x,z,foodColor) {
+  const group = new THREE.Group();
+  group.position.set(x,0,z);
+
+  cylinder(
+    group,.9,.9,.13,material(0x8c603d),
+    0,.15,0,32
+  );
+
+  const plate = new THREE.Mesh(
+    new THREE.CylinderGeometry(.7,.7,.1,32),
+    material(0xfff8e9)
+  );
+  plate.position.set(0,1.05,0);
+  group.add(plate);
+
+  const food = new THREE.Mesh(
+    new THREE.SphereGeometry(.34,24,18),
+    material(foodColor)
+  );
+  food.scale.set(1.3,.45,.8);
+  food.position.set(0,1.35,0);
+  group.add(food);
+
+  const label = makeLabel(item.ar,2.8);
+  label.position.set(0,2.35,.05);
+  group.add(label);
+
+  group.userData.item = item;
+  group.userData.category = "Waktu makan";
+
+  room.add(group);
+  clickable.push(group);
+    }
+  /* =====================================================
+   BINA SEMUA OBJEK PEMBELAJARAN
+   ===================================================== */
+
+function buildRoom() {
+  createFloor();
+  createWalls();
+  createWindow(-6);
+  createWindow(6);
+  createRoof();
+  createRoofTitle();
+
+  createDayBoard();
+
+  // Enam kosa kata masa
+  const vocabPositions = [
+    [-8,-2],[-5,-2],[-2,-2],
+    [2,-2],[5,-2],[8,-2]
+  ];
+
+  VOCAB.forEach((item,i) => {
+    const kind = i===0 ? "calendar" :
+                 i===1 ? "hourglass" :
+                 i===2 ? "clock" : "calendar";
+    createDisplay(item,...vocabPositions[i],kind);
+  });
+
+  // Pagi, tengah hari dan petang
+  createTimeScene(TIMES[0],-6,5,0x79c8ed,3.0);
+  createTimeScene(TIMES[1],0,5,0x55b8ed,3.0);
+  createTimeScene(TIMES[2],6,5,0xf39b64,2.7);
+
+  // Waktu makan
+  createMealDisplay(MEALS[0],-6,9,0xe9bd48);
+  createMealDisplay(MEALS[1],0,9,0x4d9b57);
+  createMealDisplay(MEALS[2],6,9,0xd18b3f);
+
+  // Hiasan tumbuhan
+  createPlant(-10,-8);
+  createPlant(10,-8);
+  createPlant(-10,8);
+  createPlant(10,8);
+
+  // Panel ungkapan penghujung bicara
+  createPhraseBoard();
+}
+
+/* =====================================================
+   PAPAN UNGKAPAN PENGHUJUNG BICARA
+   ===================================================== */
+
+function createPhraseBoard() {
+  const board = new THREE.Group();
+  board.position.set(8,3.1,-7.8);
+
+  box(board,4.8,3.4,.3,material(0x853c83),0,0,0);
+  box(board,4.55,3.15,.12,material(0xffe9d2),0,0,.2);
+
+  const title = makeLabel("عِبَارَاتُ نِهَايَةِ الْحَدِيثِ",4.35);
+  title.scale.y=.75;
+  title.position.set(0,1.15,.3);
+  board.add(title);
+
+  EXPRESSIONS.forEach((item,i) => {
+    const row = new THREE.Group();
+    row.position.set(0,.45-i*.8,.35);
+
+    box(row,4.2,.65,.07,material(0xf2d6ef),0,0,0);
+
+    const label = makeLabel(item.ar,3.7);
+    label.scale.y=.65;
+    row.add(label);
+
+    row.userData.item = item;
+    row.userData.category = "Ungkapan penghujung bicara";
+
+    board.add(row);
+    clickable.push(row);
+  });
+
+  room.add(board);
+}
+
+/* =====================================================
+   TUMBUHAN HIASAN
+   ===================================================== */
+
+function createPlant(x,z) {
+  const group = new THREE.Group();
+  group.position.set(x,0,z);
+
+  cylinder(
+    group,.4,.48,.55,material(0x9a6541),
+    0,.28,0,24
+  );
+
+  cylinder(
+    group,.09,.12,1.5,material(0x6d8c43),
+    0,1.25,0,12
+  );
+
+  for(let i=0;i<5;i++) {
+    const leaf = new THREE.Mesh(
+      new THREE.SphereGeometry(.45,12,10),
+      material(0x438d50)
+    );
+    const a=i*Math.PI*2/5;
+    leaf.scale.set(.45,.12,.2);
+    leaf.position.set(
+      Math.cos(a)*.35,
+      1.7,
+      Math.sin(a)*.35
+    );
+    leaf.rotation.y=a;
+    group.add(leaf);
+  }
+
+  room.add(group);
+}
+
+/* =====================================================
+   RAYCASTER — SENTUH OBJEK
+   ===================================================== */
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+renderer.domElement.addEventListener("pointerup",event=>{
+  if($("panel").style.display==="block") return;
+  if($("wordPopup").style.display==="block") return;
+
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+  raycaster.setFromCamera(pointer,camera);
+
+  const hits=raycaster.intersectObjects(clickable,true);
+  if(!hits.length) return;
+
+  let obj=hits[0].object;
+
+  while(obj && !obj.userData.item) {
+    obj=obj.parent;
+  }
+
+  if(obj && obj.userData.item) {
+    showWord(
+      obj.userData.item,
+      obj.userData.category || "Kosa kata"
+    );
+  }
+});
+
+/* =====================================================
+   PAPARAN PANEL AKTIVITI
+   ===================================================== */
+
+function openPanel(title) {
+  $("panelTitle").textContent=title;
+  $("panelContent").innerHTML="";
+  $("feedback").textContent="";
+  $("panel").style.display="block";
+}
+
+function closePanel() {
+  $("panel").style.display="none";
+}
+
+$("closePanel").addEventListener("click",closePanel);
+
+/* =====================================================
+   BINA SENARAI KOSA KATA
+   ===================================================== */
+
+function addSection(title,items) {
+  const section=document.createElement("div");
+  section.className="activityCard";
+
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+  section.appendChild(heading);
+
+  items.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="activityCard";
+
+    const ar=document.createElement("div");
+    ar.className="activityArabic";
+    ar.textContent=item.ar;
+
+    const ms=document.createElement("div");
+    ms.textContent=item.ms;
+    ms.style.fontWeight="bold";
+
+    const btn=document.createElement("button");
+    btn.className="answerButton";
+    btn.textContent="🔊 Dengar";
+    btn.addEventListener("click",()=>{
+      speakSequence(item.ar,item.ms);
+    });
+
+    row.append(ar,ms,btn);
+    section.appendChild(row);
+  });
+
+  $("panelContent").appendChild(section);
+}
+
+function showVocabulary() {
+  openPanel("📖 KOSA KATA MASA");
+
+  addSection("Kosa Kata Penting",VOCAB);
+  addSection("Nama-nama Hari",DAYS.map(d=>makeItem(d.ar,d.ms)));
+  addSection("Waktu dalam Sehari",TIMES);
+  addSection("Waktu Makan",MEALS);
+  addSection("Ungkapan Penghujung Bicara",EXPRESSIONS);
+}
+
+/* =====================================================
+   PAPARAN 7 HARI
+   ===================================================== */
+
+function showDays() {
+  openPanel("📅 أَيَّامُ الأُسْبُوعِ — NAMA 7 HARI");
+
+  DAYS.forEach((day,index)=>{
+    const card=document.createElement("div");
+    card.className="activityCard";
+
+    const ar=document.createElement("div");
+    ar.className="activityArabic";
+    ar.textContent=(index+1)+". "+day.ar;
+
+    const ms=document.createElement("div");
+    ms.textContent=day.ms;
+    ms.style.fontWeight="bold";
+
+    const button=document.createElement("button");
+    button.className="answerButton";
+    button.textContent="🔊 Dengar sebutan";
+    button.addEventListener("click",()=>{
+      speakSequence(day.ar,day.ms);
+    });
+
+    card.append(ar,ms,button);
+    $("panelContent").appendChild(card);
+  });
+}
+
+/* =====================================================
+   PAPARAN WAKTU
+   ===================================================== */
+
+function showTimes() {
+  openPanel("☀️ أَوْقَاتُ الْيَوْمِ — MASA DAN WAKTU");
+
+  TIMES.forEach(time=>{
+    const card=document.createElement("div");
+    card.className="activityCard";
+
+    const title=document.createElement("div");
+    title.className="activityArabic";
+    title.textContent=time.ar;
+
+    const ms=document.createElement("h3");
+    ms.textContent=time.ms;
+
+    card.append(title,ms);
+
+    time.sentences.forEach(sentence=>{
+      const line=document.createElement("div");
+      line.className="activityCard";
+
+      const ar=document.createElement("div");
+      ar.className="activityArabic";
+      ar.textContent=sentence[0];
+
+      const meaning=document.createElement("div");
+      meaning.textContent=sentence[1];
+
+      const button=document.createElement("button");
+      button.className="answerButton";
+      button.textContent="🔊 Dengar ayat";
+      button.addEventListener("click",()=>{
+        speakSequence(sentence[0],sentence[1]);
+      });
+
+      line.append(ar,meaning,button);
+      card.appendChild(line);
+    });
+
+    $("panelContent").appendChild(card);
+  });
+}
+
+/* =====================================================
+   PAPARAN WAKTU MAKAN
+   ===================================================== */
+
+function showMeals() {
+  openPanel("أَوْقَاتُ الطَّعَامِ — WAKTU MAKAN");
+  addSection("Waktu Makan",MEALS);
+}
+
+/* =====================================================
+   PAPARAN UNGKAPAN
+   ===================================================== */
+
+function showPhrases() {
+  openPanel("عِبَارَاتُ نِهَايَةِ الْحَدِيثِ");
+
+  addSection("Ayat-ayat Penghujung Bicara",EXPRESSIONS);
+}
+
+/* =====================================================
+   AYAT TAMBAHAN
+   ===================================================== */
+
+function showExamples() {
+  openPanel("أَمْثِلَةٌ — CONTOH AYAT BERKAITAN MASA");
+
+  EXAMPLES.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="activityCard";
+
+    const ar=document.createElement("div");
+    ar.className="activityArabic";
+    ar.textContent=item[0];
+
+    const ms=document.createElement("div");
+    ms.textContent=item[1];
+
+    const sentence=document.createElement("div");
+    sentence.className="activityArabic";
+    sentence.textContent=item[2];
+
+    const meaning=document.createElement("div");
+    meaning.textContent=item[3];
+
+    const btn=document.createElement("button");
+    btn.className="answerButton";
+    btn.textContent="🔊 Dengar";
+    btn.addEventListener("click",()=>{
+      speakSequence(item[2],item[3]);
+    });
+
+    card.append(ar,ms,sentence,meaning,btn);
+    $("panelContent").appendChild(card);
+  });
+
+  OTHER_SENTENCES.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="activityCard";
+
+    const ar=document.createElement("div");
+    ar.className="activityArabic";
+    ar.textContent=item[0];
+
+    const ms=document.createElement("div");
+    ms.textContent=item[1];
+
+    const btn=document.createElement("button");
+    btn.className="answerButton";
+    btn.textContent="🔊 Dengar";
+    btn.addEventListener("click",()=>{
+      speakSequence(item[0],item[1]);
+    });
+
+    card.append(ar,ms,btn);
+    $("panelContent").appendChild(card);
+  });
+}
+
+/* =====================================================
+   SISTEM KUIZ
+   ===================================================== */
+
+const QUIZ = [
+  {q:"يَوْمٌ",a:"Hari",o:["Hari","Minit","Bulan","Tahun"]},
+  {q:"دَقِيقَةٌ",a:"Minit",o:["Jam","Minit","Minggu","Hari"]},
+  {q:"سَاعَةٌ",a:"Jam",o:["Bulan","Tahun","Jam","Hari"]},
+  {q:"شَهْرٌ",a:"Bulan",o:["Minggu","Bulan","Minit","Jam"]},
+  {q:"أُسْبُوعٌ",a:"Minggu",o:["Hari","Tahun","Minggu","Bulan"]},
+  {q:"سَنَةٌ",a:"Tahun",o:["Tahun","Minit","Jam","Hari"]},
+  {q:"الأَحَدُ",a:"Ahad",o:["Isnin","Ahad","Selasa","Rabu"]},
+  {q:"الإِثْنَيْنِ",a:"Isnin",o:["Jumaat","Sabtu","Isnin","Ahad"]},
+  {q:"الثُّلَاثَاءُ",a:"Selasa",o:["Rabu","Selasa","Khamis","Jumaat"]},
+  {q:"الأَرْبِعَاءُ",a:"Rabu",o:["Ahad","Isnin","Rabu","Sabtu"]},
+  {q:"الخَمِيسُ",a:"Khamis",o:["Khamis","Jumaat","Ahad","Isnin"]},
+  {q:"الجُمُعَةُ",a:"Jumaat",o:["Sabtu","Jumaat","Selasa","Rabu"]},
+  {q:"السَّبْتُ",a:"Sabtu",o:["Khamis","Ahad","Sabtu","Jumaat"]},
+  {q:"الصَّبَاحُ",a:"Waktu pagi",o:["Waktu petang","Waktu pagi","Malam","Tengah hari"]},
+  {q:"الظُّهْرُ",a:"Waktu tengah hari",o:["Waktu pagi","Malam","Waktu tengah hari","Petang"]},
+  {q:"الْمَسَاءُ",a:"Waktu petang",o:["Waktu petang","Waktu pagi","Tengah hari","Malam"]},
+  {q:"الْفُطُورُ",a:"Sarapan",o:["Makan malam","Sarapan","Makan tengah hari","Minum"]},
+  {q:"الْغَدَاءُ",a:"Makan tengah hari",o:["Sarapan","Makan malam","Makan tengah hari","Minum"]},
+  {q:"الْعَشَاءُ",a:"Makan malam",o:["Sarapan","Makan tengah hari","Makan malam","Minum"]},
+  {q:"مَعَ السَّلَامَةِ",a:"Selamat tinggal",o:["Jumpa lagi","Jangan lewat","Selamat tinggal","Selamat pagi"]}
+];
+
+function shuffle(array) {
+  const copy=[...array];
+  for(let i=copy.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function startQuiz() {
+  state.quizQuestions=shuffle(QUIZ).slice(0,10);
+  state.quizIndex=0;
+  state.quizScore=0;
+  showQuestion();
+}
+
+function showQuestion() {
+  const question=state.quizQuestions[state.quizIndex];
+
+  openPanel("⭐ KUIZ TEMA 4 — الزَّمَانُ");
+
+  const progress=document.createElement("p");
+  progress.style.textAlign="center";
+  progress.textContent=
+    `Soalan ${state.quizIndex+1} daripada ${state.quizQuestions.length}`;
+  $("panelContent").appendChild(progress);
+
+  const card=document.createElement("div");
+  card.className="activityCard";
+
+  const arabic=document.createElement("div");
+  arabic.className="activityArabic";
+  arabic.textContent=question.q;
+
+  const prompt=document.createElement("p");
+  prompt.textContent="Apakah maksud perkataan ini?";
+
+  const grid=document.createElement("div");
+  grid.className="answerGrid";
+
+  shuffle(question.o).forEach(option=>{
+    const btn=document.createElement("button");
+    btn.className="answerButton";
+    btn.textContent=option;
+
+    btn.addEventListener("click",()=>{
+      if(grid.dataset.answered==="yes") return;
+      grid.dataset.answered="yes";
+
+      if(option===question.a) {
+        state.quizScore++;
+        state.stars+=2;
+        $("feedback").textContent="Betul! Bagus! ⭐";
+        $("feedback").style.color="#26804c";
+      } else {
+        $("feedback").textContent=
+          "Belum tepat. Jawapan: "+question.a;
+        $("feedback").style.color="#b64c4c";
+      }
+
+      updateHUD();
+
+      [...grid.children].forEach(b=>{
+        b.disabled=true;
+        if(b.textContent===question.a) {
+          b.style.background="#d8f3df";
+        }
+      });
+
+      const next=document.createElement("button");
+      next.className="answerButton";
+      next.textContent=
+        state.quizIndex===9 ? "Lihat keputusan" : "Soalan seterusnya";
+
+      next.style.marginTop="12px";
+      next.addEventListener("click",()=>{
+        state.quizIndex++;
+        if(state.quizIndex>=state.quizQuestions.length) {
+          showQuizResult();
+        } else {
+          showQuestion();
+        }
+      });
+
+      $("panelContent").appendChild(next);
+    });
+
+    grid.appendChild(btn);
+  });
+
+  card.append(arabic,prompt,grid);
+  $("panelContent").appendChild(card);
+}
+
+function showQuizResult() {
+  openPanel("🏆 KEPUTUSAN KUIZ");
+
+  const card=document.createElement("div");
+  card.className="activityCard";
+
+  const score=document.createElement("h2");
+  score.textContent=
+    `${state.quizScore} / ${state.quizQuestions.length}`;
+
+  const message=document.createElement("p");
+  message.textContent=
+    state.quizScore>=8
+      ? "Tahniah! Penguasaan masa sangat baik."
+      : "Teruskan belajar dan cuba lagi.";
+
+  const retry=document.createElement("button");
+  retry.className="answerButton";
+  retry.textContent="Cuba kuiz sekali lagi";
+  retry.addEventListener("click",startQuiz);
+
+  card.append(score,message,retry);
+  $("panelContent").appendChild(card);
+}
+
+/* =====================================================
+   KAWALAN PAPARAN
+   ===================================================== */
+
+$("vocabButton").addEventListener("click",showVocabulary);
+$("daysButton").addEventListener("click",showDays);
+$("timesButton").addEventListener("click",showTimes);
+$("mealsButton").addEventListener("click",showMeals);
+$("phrasesButton").addEventListener("click",showPhrases);
+$("quizButton").addEventListener("click",startQuiz);
+
+/* =====================================================
+   KAWALAN KAMERA
+   ===================================================== */
+
+$("zoomIn").addEventListener("click",()=>{
+  camera.position.multiplyScalar(.88);
+});
+
+$("zoomOut").addEventListener("click",()=>{
+  camera.position.multiplyScalar(1.13);
+});
+
+$("resetView").addEventListener("click",()=>{
+  camera.position.set(14,11,17);
+  controls.target.set(0,2.8,0);
+  controls.update();
+});
+
+$("topView").addEventListener("click",()=>{
+  camera.position.set(0,25,.1);
+  controls.target.set(0,0,0);
+  controls.update();
+});
+
+/* =====================================================
+   RESIZE SKRIN
+   ===================================================== */
+
+window.addEventListener("resize",()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+});
+
+/* =====================================================
+   ANIMASI DAN MULA PERMAINAN
+   ===================================================== */
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+try {
+  buildRoom();
+  updateHUD();
+  animate();
+
+  setTimeout(()=>{
+    $("loading").style.display="none";
+    hint("Bilik siap! Sentuh objek untuk belajar Bahasa Arab.");
+  },700);
+
+} catch(error) {
+  console.error(error);
+  $("loading").innerHTML=
+    "<div>Ralat memuatkan bilik 3D.<br>Semak sambungan internet dan cuba semula.</div>";
+}
+
+/* =====================================================
+   TAMAT KOD TEMA 4: الزَّمَانُ
+   ===================================================== */
+</script>
+</body>
+</html>
